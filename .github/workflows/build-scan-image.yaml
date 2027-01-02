@@ -33,33 +33,35 @@ jobs:
         run: |
           echo "commit=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
 
+      - name: Install Dagger
+        shell: bash
+        env:
+          DAGGER_VERSION: "1.0.1"
+        run: |
+          curl -fsSL https://dl.dagger.io/dagger/install.sh | BIN_DIR="$RUNNER_TEMP/bin" DAGGER_VERSION="$DAGGER_VERSION" sh
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
       - name: Build & push to ttl.sh
         # ttl.sh sometimes accepts an upload and never finishes it.
         timeout-minutes: 15
-        uses: dagger/dagger-for-github@v8.4.1
-        with:
-          version: "0.20.0"
-          verb: call
-          module: github.com/stuttgart-things/blueprints/kubernetes-microservice@v1.71.0
-          args: >-
-            bake-image
-            --src .
-            --repository-name stuttgart-things/provider-clusterbook
-            --tag ${{ steps.meta.outputs.commit }}
-            --registry-url ttl.sh
-            --dockerfile cluster/images/provider-clusterbook/Dockerfile
+        shell: bash
         env:
           DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+        run: |
+          dagger --progress plain call -m github.com/stuttgart-things/blueprints/kubernetes-microservice@v4.0.0 \
+            bake-image \
+            --src . \
+            --repository-name stuttgart-things/provider-clusterbook \
+            --tag ${{ steps.meta.outputs.commit }} \
+            --registry-url ttl.sh \
+            --dockerfile cluster/images/provider-clusterbook/Dockerfile
 
       - name: Scan image
-        uses: dagger/dagger-for-github@v8.4.1
-        with:
-          version: "0.20.0"
-          verb: call
-          module: github.com/stuttgart-things/blueprints/kubernetes-microservice@v1.71.0
-          args: >-
-            scan-image
-            --image-ref ttl.sh/stuttgart-things/provider-clusterbook:${{ steps.meta.outputs.commit }}
-            --severity HIGH,CRITICAL
+        shell: bash
         env:
           DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+        run: |
+          dagger --progress plain call -m github.com/stuttgart-things/blueprints/kubernetes-microservice@v4.0.0 \
+            scan-image \
+            --image-ref ttl.sh/stuttgart-things/provider-clusterbook:${{ steps.meta.outputs.commit }} \
+            --severity HIGH,CRITICAL
