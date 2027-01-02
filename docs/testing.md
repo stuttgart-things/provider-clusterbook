@@ -13,7 +13,7 @@ kind create cluster --name dev
 ```bash
 kubectl apply -k https://github.com/stuttgart-things/helm/infra/crds/cilium
 
-dagger call -m github.com/stuttgart-things/dagger/helm@v0.57.0 \
+dagger call -m github.com/stuttgart-things/dagger/helm@v1.1.0 \
   helmfile-operation \
   --helmfile-ref "git::https://github.com/stuttgart-things/helm.git@infra/cilium.yaml.gotmpl" \
   --operation apply \
@@ -25,7 +25,7 @@ dagger call -m github.com/stuttgart-things/dagger/helm@v0.57.0 \
 ### 3. Install Crossplane
 
 ```bash
-dagger call -m github.com/stuttgart-things/dagger/helm@v0.57.0 \
+dagger call -m github.com/stuttgart-things/dagger/helm@v1.1.0 \
   helmfile-operation \
   --helmfile-ref "git::https://github.com/stuttgart-things/helm.git@cicd/crossplane.yaml.gotmpl" \
   --operation apply \

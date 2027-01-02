@@ -16,5 +16,20 @@
       ],
       "groupName": "kubernetes-crossplane"
     }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "stuttgart-things/blueprints module pins in Taskfile.yaml (github.com/stuttgart-things/blueprints/<module>@vX.Y.Z).",
+      "managerFilePatterns": [
+        "/^Taskfile\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "github\\.com/stuttgart-things/blueprints/[a-z0-9-]+@(?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "stuttgart-things/blueprints",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
+    }
   ]
 }
